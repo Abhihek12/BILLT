@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mahadeva Logistics - Consignment Note</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ═══════════════════════════════════════
+       FORM VIEW — mobile first
+    ═══════════════════════════════════════ */
+    #formView {
+      background: #fff;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .form-header {
+      background: #1a3a5c;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .form-header img {
+      height: 44px;
+      object-fit: contain;
+      mix-blend-mode: screen;
+      filter: brightness(2);
+      flex-shrink: 0;
+    }
+    .form-header h2 { font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .form-header p  { font-size: 11px; opacity: 0.72; margin-top: 2px; }
+
+    /* Body */
+    .form-body { padding: 14px 14px 4px; }
+
+    /* Section card */
+    .form-section {
+      margin-bottom: 14px;
+      border: 1px solid #e0e6ef;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .form-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fff;
+      background: #1a3a5c;
+      padding: 8px 14px;
+    }
+    .section-fields { padding: 12px 12px 8px; }
+
+    /* Grid — 1 column default (mobile) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .form-grid.col2 { grid-template-columns: 1fr 1fr; }
+    .field.span2, .field.span3 { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field input,
+    .field textarea {
+      border: 1.5px solid #dde3ec;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 16px;        /* prevents iOS auto-zoom */
+      background: #f7f9fc;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      font-family: Arial, sans-serif;
+      text-transform: uppercase;
+      min-height: 48px;
+      width: 100%;
+    }
+    .field input:focus,
+    .field textarea:focus { border-color: #1a3a5c; background: #fff; }
+    .field textarea { resize: vertical; min-height: 72px; }
+
+    /* Actions */
+    .form-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 14px 18px;
+      border-top: 1px solid #eee;
+    }
+    .btn-primary {
+      background: #1a3a5c; color: #fff; border: none;
+      padding: 14px; border-radius: 10px; font-size: 15px;
+      font-weight: 700; cursor: pointer; width: 100%;
+      letter-spacing: 0.3px;
+    }
+    .btn-primary:active { background: #0f2540; }
+    .btn-secondary {
+      background: #fff; color: #1a3a5c; border: 2px solid #1a3a5c;
+      padding: 12px; border-radius: 10px; font-size: 15px;
+      font-weight: 700; cursor: pointer; width: 100%;
+    }
+    .btn-secondary:active { background: #f0f4f8; }
+
+    /* ── Past Bills ── */
+    .past-bills-wrap { padding: 0 14px 28px; }
+
+    .past-bills-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-top: 4px;
+    }
+    .past-bills-header h3 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #1a3a5c;
+    }
+    .btn-new-bill {
+      background: #e8f0fe; color: #1a3a5c;
+      border: 1.5px solid #1a3a5c;
+      padding: 8px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      min-height: 40px;
+    }
+    .btn-new-bill:active { background: #d0e1fb; }
+
+    .bill-record {
+      display: flex;
+      align-items: center;
+      background: #f7f9fc;
+      border: 1px solid #e0e7ef;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      gap: 10px;
+      min-height: 72px;
+    }
+    .bill-record-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .bill-record-info .rec-title { font-size: 13px; font-weight: 700; color: #1a3a5c; }
+    .bill-record-info .rec-sub {
+      font-size: 12px; color: #555;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+    .bill-record-info .rec-date { font-size: 11px; color: #999; }
+
+    .bill-record-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .btn-view-bill {
+      background: #1a3a5c; color: #fff; border: none;
+      padding: 8px 14px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      min-height: 36px; min-width: 60px; text-align: center;
+    }
+    .btn-del-bill {
+      background: #fff; color: #c0392b;
+      border: 1.5px solid #c0392b;
+      padding: 7px 14px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      min-height: 36px; min-width: 60px; text-align: center;
+    }
+    .btn-del-bill:active { background: #fdf0ee; }
+
+    .no-records {
+      text-align: center; color: #aaa; font-size: 13px;
+      padding: 24px 0; border: 1.5px dashed #ddd; border-radius: 10px;
+    }
+
+    /* ═══════════════════════════════════════
+       BILL VIEW — mobile first
+    ═══════════════════════════════════════ */
+    #billView { display: none; background: #f0f2f5; min-height: 100vh; }
+
+    .bill-controls {
+      display: flex;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #1a3a5c;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .bill-controls button {
+      flex: 1;
+      padding: 12px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      min-height: 46px;
+    }
+    .btn-edit  { background: #fff; color: #1a3a5c; }
+    .btn-print { background: #2ecc71; color: #fff; }
+
+    /* Bill scroll wrapper */
+    .bill-scroll-outer {
+      width: 100%;
+      overflow: hidden;
+      padding: 14px 8px 24px;
+    }
+    .bill-scroll-hint { display: none; }
+
+    /* ── BILL CONTAINER (fixed width for print accuracy) ── */
+    .bill-container {
+      width: 820px;
+      background: #e8e4a0;
+      border: 2px solid #333;
+      padding: 14px 16px 12px;
+      transform-origin: top left;
+    }
+
+    /* Header */
+    .header { display: flex; align-items: center; margin-bottom: 4px; gap: 4px; }
+    .logo { width: 160px; height: 160px; flex-shrink: 0; align-self: center; }
+    .logo img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
+    .header-center { flex: 1; text-align: center; padding: 0 6px; }
+    .hindi-text { font-size: 13px; letter-spacing: 1px; margin-bottom: 2px; }
+    .company-name {
+      font-size: 32px; font-weight: 900;
+      letter-spacing: 4px; line-height: 1.1;
+      text-transform: uppercase; margin: 2px 0;
+    }
+    .bill-address { font-size: 11.5px; margin-top: 2px; line-height: 1.4; }
+    .mobile { font-size: 12px; font-weight: bold; align-self: flex-start; white-space: nowrap; padding-top: 2px; }
+
+    .no-line { font-size: 15px; font-weight: bold; margin: 2px 0 4px; }
+
+    /* Mid section */
+    .mid-section { display: flex; gap: 4px; margin-bottom: 4px; }
+    .mid-left { display: flex; flex-direction: column; gap: 4px; width: 200px; flex-shrink: 0; }
+    .field-box {
+      border: 1.5px solid #333; padding: 5px 8px;
+      font-size: 12px; min-height: 34px; display: flex; align-items: center; gap: 4px;
+    }
+    .field-box strong { white-space: nowrap; }
+    .field-box .val {
+      border-bottom: 1px solid #555; flex: 1;
+      min-height: 18px; font-size: 12px; padding: 0 2px;
+      text-transform: uppercase;
+    }
+
+    .mid-center {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 8px 10px;
+      border: 1.5px solid #333;
+    }
+    .customer-copy {
+      font-size: 12px; font-weight: bold; color: #888;
+      letter-spacing: 2px; margin-bottom: 4px; opacity: 0.6;
+    }
+    .consignment-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px; }
+    .no-line-bill, .truck-line {
+      font-size: 12px; display: flex; align-items: center;
+      gap: 6px; margin-bottom: 6px; width: 100%; justify-content: center;
+    }
+    .no-line-bill strong, .truck-line strong { white-space: nowrap; }
+    .val-underline {
+      border-bottom: 1.5px solid #333; min-width: 80px;
+      display: inline-block; font-size: 12px; padding: 0 3px; min-height: 18px;
+      text-transform: uppercase;
+    }
+
+    .mid-right { width: 220px; flex-shrink: 0; border: 1.5px solid #333; padding: 6px 8px; }
+    .reporting-title { font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 8px; }
+    .report-row {
+      font-size: 11px; display: flex; align-items: center; margin-bottom: 7px; gap: 3px;
+    }
+    .report-row span { white-space: nowrap; }
+    .report-val { border-bottom: 1.5px solid #333; flex: 1; min-height: 16px; font-size: 11px; text-transform: uppercase; }
+
+    /* Party rows */
+    .party-row {
+      display: flex; align-items: flex-end; font-size: 12px; font-weight: bold;
+      margin-bottom: 5px; padding-bottom: 2px; border-bottom: 1.5px solid #333; gap: 6px;
+    }
+    .party-row .party-val {
+      border-bottom: none; flex: 1; font-weight: normal; font-size: 12px; min-height: 18px;
+      text-transform: uppercase;
+    }
+
+    /* Table */
+    .goods-table { width: 100%; border-collapse: collapse; margin-top: 4px; margin-bottom: 6px; }
+    .goods-table th {
+      border: 1.5px solid #333; padding: 5px 8px; font-size: 12px; font-weight: bold; text-align: center;
+    }
+    .goods-table td {
+      border: 1.5px solid #333; padding: 5px 8px; font-size: 12px; vertical-align: top; text-transform: uppercase;
+    }
+    .col-packages { width: 80px; text-align: center; }
+    .col-desc     { width: auto; }
+    .col-weight   { width: 80px; text-align: center; }
+    .col-freight  { width: 80px; text-align: center; }
+    .main-body td { height: 90px; vertical-align: top; }
+    .sub-info-row td { padding: 4px 8px; font-size: 11.5px; border-top: 1.5px solid #333; }
+
+    /* Footer */
+    .bill-footer {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      font-size: 9.5px; line-height: 1.55;
+    }
+    .footer-right { font-size: 13px; font-weight: bold; white-space: nowrap; }
+
+    /* ═══════════════════════════════════════
+       TABLET & DESKTOP UPGRADES
+    ═══════════════════════════════════════ */
+    @media (min-width: 520px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .field.span3 { grid-column: 1 / -1; }
+    }
+
+    @media (min-width: 768px) {
+      #formView {
+        max-width: 860px;
+        margin: 30px auto;
+        border-radius: 12px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+        overflow: hidden;
+        min-height: unset;
+      }
+      .form-header { padding: 18px 28px; position: static; }
+      .form-header h2 { font-size: 20px; }
+      .form-body { padding: 24px 28px 4px; }
+      .section-fields { padding: 14px 14px 10px; }
+      .form-grid { grid-template-columns: repeat(3, 1fr); }
+      .field.span2 { grid-column: span 2; }
+      .field.span3 { grid-column: span 3; }
+      .form-actions { flex-direction: row; justify-content: flex-end; padding: 16px 28px 24px; }
+      .btn-primary, .btn-secondary { width: auto; padding: 12px 28px; font-size: 14px; }
+      .past-bills-wrap { padding: 0 28px 28px; }
+      .bill-controls { background: transparent; padding: 20px 10px 10px; position: static; }
+      .bill-controls button { flex: none; padding: 10px 24px; min-height: unset; font-size: 13px; }
+      .btn-edit  { background: #fff; color: #1a3a5c; border: 1.5px solid #1a3a5c; }
+      .btn-print { background: #1a3a5c; color: #fff; }
+      .bill-controls { justify-content: flex-end; max-width: 900px; margin: 0 auto; }
+      .bill-scroll-outer { padding: 0 10px 30px; overflow: visible; }
+      .bill-container { width: 100%; max-width: 868px; transform: none !important; }
+    }
+
+    /* Print */
+    @page { size: A4 landscape; margin: 8mm; }
+
+    @media print {
+      body { background: none; }
+      #formView, .bill-controls, .bill-scroll-hint { display: none !important; }
+      #billView { display: block !important; background: none; min-height: unset; }
+      .bill-scroll-outer { padding: 0; overflow: visible; height: auto !important; }
+      .bill-container {
+        width: 100% !important;
+        transform: none !important;
+        border: 2px solid #000;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     FORM VIEW
+═══════════════════════════════════════════ -->
+<div id="formView">
+
+  <div class="form-header">
+    <img src="logo.png" alt="Logo" />
+    <div>
+      <h2>MAHADEVA LOGISTICS</h2>
+      <p>Create Consignment Note</p>
+    </div>
+  </div>
+
+  <form id="billForm" class="form-body" onsubmit="generateBill(event)">
+
+    <!-- Section 1: Route -->
+    <div class="form-section">
+      <div class="form-section-title">From / To</div>
+      <div class="section-fields">
+        <div class="form-grid">
+          <div class="field">
+            <label>Bill No.</label>
+            <input type="text" id="f_billNo" placeholder="e.g. 054" />
+          </div>
+          <div class="field">
+            <label>From</label>
+            <input type="text" id="f_from" placeholder="e.g. Mumbai" />
+          </div>
+          <div class="field">
+            <label>To</label>
+            <input type="text" id="f_to1" placeholder="e.g. Nashik" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Consignment Note -->
+    <div class="form-section">
+      <div class="form-section-title">Consignment Note</div>
+      <div class="section-fields">
+        <div class="form-grid">
+          <div class="field">
+            <label>No.</label>
+            <input type="text" id="f_gr" placeholder="e.g. 1001" />
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="f_grDate" />
+          </div>
+          <div class="field">
+            <label>Truck No.</label>
+            <input type="text" id="f_truckNo" placeholder="e.g. MH46CU3616" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Reporting at Factory -->
+    <div class="form-section">
+      <div class="form-section-title">Reporting at Factory</div>
+      <div class="section-fields">
+        <div class="form-grid col2">
+          <div class="field">
+            <label>Arrd Fact</label>
+            <input type="text" id="f_arrdFact" placeholder="Time / Note" />
+          </div>
+          <div class="field">
+            <label>Arrd Dt.</label>
+            <input type="date" id="f_arrdDt" />
+          </div>
+          <div class="field">
+            <label>Left Fact</label>
+            <input type="text" id="f_leftFact" placeholder="Time / Note" />
+          </div>
+          <div class="field">
+            <label>Left Dt.</label>
+            <input type="date" id="f_leftDt" />
+          </div>
+          <div class="field span2">
+            <label>Stamp &amp; Sign</label>
+            <input type="text" id="f_stampSign" placeholder="Authorised signatory" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Consignor & Consignee -->
+    <div class="form-section">
+      <div class="form-section-title">Consignor &amp; Consignee</div>
+      <div class="section-fields">
+        <div class="form-grid col2">
+          <div class="field">
+            <label>Consignor's Name &amp; Address</label>
+            <textarea id="f_consignor" placeholder="Name and address of sender..."></textarea>
+          </div>
+          <div class="field">
+            <label>Consignee's Name &amp; Address</label>
+            <textarea id="f_consignee" placeholder="Name and address of receiver..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Goods -->
+    <div class="form-section">
+      <div class="form-section-title">Packages / Goods / Weight / Freight</div>
+      <div class="section-fields">
+        <div class="form-grid">
+          <div class="field">
+            <label>Packages</label>
+            <input type="text" id="f_packages" placeholder="e.g. 5" />
+          </div>
+          <div class="field">
+            <label>Weight</label>
+            <input type="text" id="f_weight" placeholder="e.g. 500 kg" />
+          </div>
+          <div class="field">
+            <label>Freight</label>
+            <input type="text" id="f_freight" placeholder="e.g. ₹4500" />
+          </div>
+          <div class="field span3">
+            <label>Description of Goods</label>
+            <input type="text" id="f_description" placeholder="e.g. Electronic goods, spare parts..." />
+          </div>
+          <div class="field">
+            <label>Container No.</label>
+            <input type="text" id="f_containerNo" placeholder="e.g. CONT-001" />
+          </div>
+          <div class="field">
+            <label>Seal No.</label>
+            <input type="text" id="f_sealNo" placeholder="e.g. SEAL-XY9" />
+          </div>
+          <div class="field">
+            <label>Shipping Co.</label>
+            <input type="text" id="f_shippingCo" placeholder="e.g. Evergreen" />
+          </div>
+          <div class="field span3">
+            <label>Delivery At</label>
+            <input type="text" id="f_deliveryAt" placeholder="e.g. Warehouse Gate 3" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+  <div class="form-actions">
+    <button type="button" class="btn-secondary" onclick="resetForm()">Clear</button>
+    <button type="button" class="btn-primary" onclick="generateBill(event)">Generate Bill →</button>
+  </div>
+
+  <!-- Past Bills -->
+  <div class="past-bills-wrap">
+    <div class="past-bills-header">
+      <h3>Past Bills</h3>
+      <button class="btn-new-bill" onclick="newBill()">+ New Bill</button>
+    </div>
+    <div id="pastBillsList"></div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     BILL VIEW
+═══════════════════════════════════════════ -->
+<div id="billView">
+
+  <div class="bill-controls">
+    <button class="btn-edit"  onclick="editBill()">← Edit</button>
+    <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <div class="bill-scroll-hint">← Scroll to see full bill →</div>
+
+  <div class="bill-scroll-outer">
+  <div class="bill-container">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="logo">
+        <img src="logo.png" alt="Mahadeva Logistics" />
+      </div>
+      <div class="header-center">
+        <div class="hindi-text">॥ श्री राम जय राम जय जय राम ॥</div>
+        <div class="company-name">MAHADEVA LOGISTICS</div>
+        <div class="bill-address">B/316 Regency Park, Plot-2, Sector-5, Kharghar - 410210, Navi Mumbai.</div>
+      </div>
+      <div class="mobile">Mob. : 9819162856</div>
+    </div>
+
+    <!-- Bill No. -->
+    <div class="no-line">No. &nbsp;<span id="b_billNo"></span></div>
+
+    <!-- MID SECTION -->
+    <div class="mid-section">
+
+      <!-- Left: From / To -->
+      <div class="mid-left">
+        <div class="field-box">
+          <strong>From :</strong>
+          <span class="val" id="b_from"></span>
+        </div>
+        <div class="field-box">
+          <strong>To :</strong>
+          <span class="val" id="b_to1"></span>
+        </div>
+      </div>
+
+      <!-- Center: Consignment Note -->
+      <div class="mid-center">
+        <div class="customer-copy">CUSTOMER COPY</div>
+        <div class="consignment-title">CONSIGNMENT NOTE</div>
+        <div class="no-line-bill">
+          <strong>No.</strong>
+          <span class="val-underline" id="b_gr"></span>
+          &nbsp;<strong>Dt.</strong>
+          <span class="val-underline" id="b_grDate" style="min-width:90px;"></span>
+        </div>
+        <div class="truck-line">
+          <strong>Truck No.</strong>
+          <span class="val-underline" id="b_truckNo" style="min-width:150px;"></span>
+        </div>
+      </div>
+
+      <!-- Right: Reporting at Factory -->
+      <div class="mid-right">
+        <div class="reporting-title">REPORTING AT FACTORY</div>
+        <div class="report-row">
+          <span>Arrd Fact</span>
+          <span class="report-val" id="b_arrdFact"></span>
+          <span>&nbsp;Dt.</span>
+          <span class="report-val" id="b_arrdDt" style="max-width:55px;"></span>
+        </div>
+        <div class="report-row">
+          <span>Left Fact</span>
+          <span class="report-val" id="b_leftFact"></span>
+          <span>&nbsp;Dt.</span>
+          <span class="report-val" id="b_leftDt" style="max-width:55px;"></span>
+        </div>
+        <div class="report-row">
+          <span>Stamp &amp; Sign.</span>
+          <span class="report-val" id="b_stampSign"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CONSIGNOR -->
+    <div class="party-row">
+      <span>Consignor's Name &amp; Address</span>
+      <span class="party-val" id="b_consignor"></span>
+    </div>
+    <!-- CONSIGNEE -->
+    <div class="party-row" style="margin-top:5px;">
+      <span>Consignee's Name &amp; Address</span>
+      <span class="party-val" id="b_consignee"></span>
+    </div>
+
+    <!-- TABLE -->
+    <table class="goods-table">
+      <thead>
+        <tr>
+          <th class="col-packages">Packages</th>
+          <th class="col-desc">Description Of Goods</th>
+          <th class="col-weight">Weight</th>
+          <th class="col-freight">Freight</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="main-body">
+          <td class="col-packages" style="text-align:center;"><span id="b_packages"></span></td>
+          <td class="col-desc"><span id="b_description"></span></td>
+          <td class="col-weight" style="text-align:center;"><span id="b_weight"></span></td>
+          <td class="col-freight" style="text-align:center;"><span id="b_freight"></span></td>
+        </tr>
+        <tr class="sub-info-row">
+          <td class="col-packages" style="border-right:1.5px solid #333;"></td>
+          <td class="col-desc"><strong>Container No.</strong>&nbsp;<span id="b_containerNo"></span></td>
+          <td class="col-weight"></td>
+          <td class="col-freight"></td>
+        </tr>
+        <tr class="sub-info-row">
+          <td class="col-packages" style="border-right:1.5px solid #333;"></td>
+          <td class="col-desc"><strong>Seal No.</strong>&nbsp;<span id="b_sealNo"></span></td>
+          <td class="col-weight"></td>
+          <td class="col-freight"></td>
+        </tr>
+        <tr class="sub-info-row">
+          <td class="col-packages" style="border-right:1.5px solid #333;"></td>
+          <td class="col-desc"><strong>Shipping Co.</strong>&nbsp;<span id="b_shippingCo"></span></td>
+          <td class="col-weight" style="text-align:center;font-weight:bold;">00</td>
+          <td class="col-freight"></td>
+        </tr>
+        <tr class="sub-info-row">
+          <td class="col-packages" style="border-right:1.5px solid #333;"></td>
+          <td class="col-desc"><strong>Delivery at :</strong>&nbsp;<span id="b_deliveryAt"></span></td>
+          <td class="col-weight"></td>
+          <td class="col-freight"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- FOOTER -->
+    <div class="bill-footer">
+      <div>
+        All Disputes Pertaining to Consignment Covered by this Receipt will be Settled as Mumbai as<br/>
+        the same is issued SUBJECT TO THE JURISDICTION OF COURTS ARE MUMBAI ONLY<br/>
+        Consignor hereby expressly declare that the above particulars are true.<br/>
+        We are note responsible for any breakage, leakage, pilferage, shortage by sun, rain fire thefts accidents etc.<br/>
+        Insurance to be covered by Consignor/Consignees at their cost &amp; Risk.
+      </div>
+      <div class="footer-right">For MAHADEVA LOGISTICS</div>
+    </div>
+
+  </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+  const LS_KEY = 'mahadeva_bills';
+  let currentBillId = null;
+
+  const FIELDS = [
+    'f_billNo','f_from','f_to1','f_gr','f_grDate','f_truckNo',
+    'f_arrdFact','f_arrdDt','f_leftFact','f_leftDt','f_stampSign',
+    'f_consignor','f_consignee','f_packages','f_description',
+    'f_weight','f_freight','f_containerNo','f_sealNo','f_shippingCo','f_deliveryAt'
+  ];
+
+  function fmtDate(d) {
+    if (!d) return '';
+    const p = d.split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d;
+  }
+
+  function val(id)       { return document.getElementById(id).value.trim(); }
+  function set(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+
+  function readForm() {
+    const data = {};
+    FIELDS.forEach(id => { data[id] = document.getElementById(id).value.trim(); });
+    return data;
+  }
+
+  function fillForm(data) {
+    FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = data[id] || '';
+    });
+  }
+
+  function populateBill(data) {
+    set('b_billNo',      data.f_billNo);
+    set('b_from',        data.f_from);
+    set('b_to1',         data.f_to1);
+    set('b_gr',          data.f_gr);
+    set('b_grDate',      fmtDate(data.f_grDate));
+    set('b_truckNo',     data.f_truckNo);
+    set('b_arrdFact',    data.f_arrdFact);
+    set('b_arrdDt',      fmtDate(data.f_arrdDt));
+    set('b_leftFact',    data.f_leftFact);
+    set('b_leftDt',      fmtDate(data.f_leftDt));
+    set('b_stampSign',   data.f_stampSign);
+    set('b_consignor',   data.f_consignor);
+    set('b_consignee',   data.f_consignee);
+    set('b_packages',    data.f_packages);
+    set('b_description', data.f_description);
+    set('b_weight',      data.f_weight);
+    set('b_freight',     data.f_freight);
+    set('b_containerNo', data.f_containerNo);
+    set('b_sealNo',      data.f_sealNo);
+    set('b_shippingCo',  data.f_shippingCo);
+    set('b_deliveryAt',  data.f_deliveryAt);
+  }
+
+  function getBills() {
+    return JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+  }
+
+  function saveBillRecord(data) {
+    const bills = getBills();
+    const idx = bills.findIndex(b => b.id === data.id);
+    if (idx >= 0) { bills[idx] = data; }
+    else          { bills.unshift(data); }
+    localStorage.setItem(LS_KEY, JSON.stringify(bills));
+  }
+
+  function generateBill(e) {
+    if (e) e.preventDefault();
+    const data = readForm();
+    if (!currentBillId) currentBillId = Date.now().toString();
+    data.id = currentBillId;
+    data.createdAt = data.createdAt || new Date().toISOString();
+    saveBillRecord(data);
+    populateBill(data);
+    renderPastBills();
+    document.getElementById('formView').style.display = 'none';
+    document.getElementById('billView').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    requestAnimationFrame(scaleBillForMobile);
+  }
+
+  function editBill() {
+    document.getElementById('billView').style.display = 'none';
+    document.getElementById('formView').style.display = 'block';
+    renderPastBills();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function newBill() {
+    currentBillId = null;
+    document.getElementById('billForm').reset();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function viewBill(id) {
+    const bill = getBills().find(b => b.id === id);
+    if (!bill) return;
+    currentBillId = id;
+    fillForm(bill);
+    populateBill(bill);
+    document.getElementById('formView').style.display = 'none';
+    document.getElementById('billView').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    requestAnimationFrame(scaleBillForMobile);
+  }
+
+  function deleteBill(id) {
+    if (!confirm('Delete this bill?')) return;
+    const bills = getBills().filter(b => b.id !== id);
+    localStorage.setItem(LS_KEY, JSON.stringify(bills));
+    if (currentBillId === id) currentBillId = null;
+    renderPastBills();
+  }
+
+  function renderPastBills() {
+    const container = document.getElementById('pastBillsList');
+    if (!container) return;
+    const bills = getBills();
+    if (bills.length === 0) {
+      container.innerHTML = '<div class="no-records">No past bills yet. Generate your first bill above.</div>';
+      return;
+    }
+    container.innerHTML = bills.map(b => {
+      const dateStr  = b.f_grDate ? fmtDate(b.f_grDate) : (b.createdAt ? b.createdAt.substring(0,10) : '');
+      const route    = [b.f_from, b.f_to1].filter(Boolean).join(' → ') || '—';
+      const desc     = b.f_description ? b.f_description.substring(0,35) + (b.f_description.length > 35 ? '…' : '') : '';
+      const isActive = b.id === currentBillId ? 'border-color:#1a3a5c;background:#eef3fb;' : '';
+      return `
+        <div class="bill-record" style="${isActive}">
+          <div class="bill-record-info">
+            <span class="rec-title">Bill #${b.f_billNo || '—'} &nbsp;|&nbsp; ${b.f_truckNo || '—'}</span>
+            <span class="rec-sub">${route}${desc ? ' · ' + desc : ''}</span>
+            <span class="rec-date">${dateStr}</span>
+          </div>
+          <div class="bill-record-actions">
+            <button class="btn-view-bill" onclick="viewBill('${b.id}')">View</button>
+            <button class="btn-del-bill"  onclick="deleteBill('${b.id}')">Delete</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function resetForm() {
+    currentBillId = null;
+    document.getElementById('billForm').reset();
+  }
+
+  /* ── Scale bill to fit mobile screen ── */
+  function scaleBillForMobile() {
+    const outer     = document.querySelector('.bill-scroll-outer');
+    const container = document.querySelector('.bill-container');
+    if (!outer || !container) return;
+
+    // Reset first so we can read natural dimensions
+    container.style.transform = '';
+    outer.style.height = '';
+
+    const viewW   = outer.clientWidth || window.innerWidth;
+    const billW   = 820;
+
+    if (viewW < billW) {
+      const scale       = viewW / billW;
+      container.style.transform = 'scale(' + scale + ')';
+      // Collapse the dead space left by the CSS transform
+      const naturalH    = container.offsetHeight;
+      outer.style.height = (naturalH * scale + 24) + 'px';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', renderPastBills);
+  window.addEventListener('resize', scaleBillForMobile);
+</script>
+
+</body>
+</html>
